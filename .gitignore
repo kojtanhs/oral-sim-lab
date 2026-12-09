@@ -1,0 +1,18 @@
+# Archivos auxiliares de compilación LaTeX
+*.aux
+*.log
+*.toc
+*.out
+*.bbl
+*.blg
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.nav
+*.snm
+*.vrb
+
+# Archivos temporales o de sistema
+*~
+*.swp
+.DS_Store

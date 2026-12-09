@@ -1,0 +1,68 @@
+ORAL-SIM-LAB
+============
+
+ORAL-SIM-LAB
+============
+
+A personal R&D sandbox for rebuilding and testing classic simulations of
+how things move and get absorbed over time.
+
+Developed within the framework of the Applied Mathematics chair at
+Universidad Salvadoreña Alberto Masferrer (USAM), 2026.
+
+Most standard tools in this area are expensive black boxes. The idea here
+is straightforward: reproduce the baseline experiments from scratch using
+free, open-source software (GNU Octave), verify that everything matches up,
+and then test a few ideas of my own to make the simulations cleaner and
+faster.
+
+
+DIRECTORY LAYOUT
+----------------
+
+  data/         Small reference datasets used to check results.
+  docs/         Drafts, notes, and write-ups.
+  experiments/  Step-by-step scripts organized by phase:
+                  - phase1_transit/
+                  - phase2_linear/
+                  - phase3_nonlinear/
+                  - phase4_extensions/
+  results/      Generated plots and logs (kept local, ignored by git).
+  src/          Shared code used across experiments:
+                  - models/   Core model functions.
+                  - solvers/  Custom numerical tools.
+                  - utils/    Helper functions and plotting.
+
+
+REQUIREMENTS
+------------
+
+Built and tested on Debian 13 with GNU Octave.
+
+  sudo apt update
+  sudo apt install octave
+
+
+USAGE
+-----
+
+Run any experiment directly from the project root. For example:
+
+  octave --persist experiments/phase1_transit/fase1_transito.m
+
+
+USAGE
+-----
+
+Run any experiment directly from the project root. For example:
+
+  octave --persist experiments/phase1_transit/fase1_transito.m
+
+
+NOTES
+-----
+
+- Academic context: Applied Mathematics, Universidad Salvadoreña Alberto
+  Masferrer (2026).
+- Work in progress; phases are added and updated as they get validated.
+- Output files in results/ are not tracked to keep the repository light.

@@ -1,0 +1,2 @@
+% Añade automáticamente src/ y sus subcarpetas al path de Octave
+addpath(genpath(fullfile(pwd, 'src')));

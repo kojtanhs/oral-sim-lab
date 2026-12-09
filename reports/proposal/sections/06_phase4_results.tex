@@ -1,0 +1,40 @@
+\section{Resultados Preliminares: Fase 4 (Sensibilidad Global y Población Virtual)}
+
+En la cuarta fase se extendió el análisis de variabilidad fisiológica de Yu y Amidon \cite{YuCATSaturable} ---restringido originalmente a perturbaciones locales univariadas ($\pm 1$ desviación estándar)--- hacia un \textbf{análisis de sensibilidad global (índices de Sobol)} y una \textbf{simulación de población virtual (Monte Carlo)} sobre el modelo CAT no lineal de cefatrizina ($500\,\text{mg}$), utilizando el integrador conservativo \texttt{MPRK22} ($\Delta t = 0.1\,\text{h}$, $2\,100$ evaluaciones bajo muestreo de Saltelli con semilla fija).
+
+\subsection{Jerarquía de parámetros e interacciones no lineales}
+
+Se evaluaron cinco parámetros inciertos con distribuciones log-normales centradas en los valores calibrados de la Fase 3: vaciado gástrico $K_s$ ($\mathrm{CV}=50\%$), tránsito intestinal $K_t$ ($\mathrm{CV}=40\%$), capacidad máxima de transporte $V_{\max}$ ($\mathrm{CV}=50\%$), constante de Michaelis--Menten $K_m$ ($\mathrm{CV}=40\%$) y absorción pasiva $K_{a,\text{pas}}$ ($\mathrm{CV}=50\%$).
+
+La Tabla~\ref{tab:phase4_sobol} y el panel izquierdo de la Figura~\ref{fig:phase4_sobol} muestran que la variabilidad de la fracción absorbida ($F_a$) está gobernada principalmente por la tasa de tránsito intestinal ($K_t$: $S_i = 0.445$, $S_{Ti} = 0.334$) y la capacidad del transportador saturable ($V_{\max}$: $S_i = 0.404$, $S_{Ti} = 0.570$), mientras que sobre la concentración máxima ($C_{\max}$) predomina de forma marcada $V_{\max}$ ($S_i = 0.623$, $S_{Ti} = 0.838$). La brecha entre $S_{Ti}$ y $S_i$ en $V_{\max}$ refleja interacciones no lineales derivadas de la competencia entre saturación del transportador, tránsito y degradación luminal. (Con tamaño muestral base $N_{\text{base}}=300$, estimadores de varianza finita pueden arrojar valores de primer orden cercanos a cero o ligeramente negativos para parámetros de baja influencia como $K_s$).
+
+\begin{table}[htbp]
+\centering
+\caption{Índices de Sobol de primer orden ($S_i$), efectos totales ($S_{Ti}$) e interacciones estimadas sobre $F_a$ y $C_{\max}$ (cefatrizina $500\,\text{mg}$, $N_{\text{base}}=300$).}
+\label{tab:phase4_sobol}
+\input{../../results/tables/phase4_sobol_indices.tex}
+\end{table}
+
+\subsection{Banda de predicción poblacional}
+
+En la cohorte virtual ($n=600$), la fracción absorbida media es de $62.4\%$ ($\mathrm{DE}=15.3\%$) con un intervalo del $5\%$ al $95\%$ entre $36.6\%$ y $87.2\%$, y $C_{\max}$ presenta una media de $12.14\,\text{mg/L}$ ($\mathrm{DE}=3.51$, intervalo $5\%\text{--}95\%$ de $6.80$ a $18.49\,\text{mg/L}$). El panel derecho de la Figura~\ref{fig:phase4_sobol} ilustra la envolvente poblacional del perfil plasmático $C_p(t)$ junto con la mediana y el perfil nominal. El tiempo total de cómputo de las $2\,100$ simulaciones con \texttt{MPRK22} en GNU Octave fue de $265.13\,\text{s}$ ($126.25\,\text{ms}$ por individuo virtual), estableciendo una línea base cuantitativa para optimizar el motor numérico y acoplar esquemas de estimación inversa \textit{middle-out}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{phase4_global_sensitivity.pdf}
+\caption{Izquierda: índices de Sobol ($S_i$ y $S_{Ti}$) para la fracción absorbida $F_a$ de cefatrizina ($500\,\text{mg}$). Derecha: banda de predicción poblacional (percentiles $5\%\text{--}95\%$ y mediana) del perfil plasmático $C_p(t)$.}
+\label{fig:phase4_sobol}
+\end{figure}
+
+\FloatBarrier
+
+\section{Síntesis y Líneas Futuras para el Centro de I+D}
+
+Los experimentos desarrollados en \texttt{oral-sim-lab} demuestran la viabilidad de construir una plataforma abierta, auditable y matemáticamente rigurosa en GNU Octave sobre Debian 13 para el modelado de absorción oral:
+\begin{itemize}
+    \item \textbf{Integración continuo-discreta y PK:} Se acopló una discretización conservativa por Volúmenes Finitos (FVM) de la EDP de dispersión con condiciones de frontera de Danckwerts y vaciado gástrico variable, logrando acuerdos estrechos con el modelo CAT ($N=7$) y balance de masa a precisión de máquina.
+    \item \textbf{Estabilidad y eficiencia numérica:} Se cuantificó la rigidez parabólica $O(M^2)$ de \texttt{ode45} frente a \texttt{lsode} (aceleración $>540\times$ en $M=120$) y se validó el integrador propio \texttt{MPRK22} (convergencia de orden $\ge 2$, conservación exacta de masa y positividad estricta donde RK4 diverge a valores negativos).
+    \item \textbf{Cuantificación de incertidumbre y diseño:} El marco de calibración inversa y análisis global de Sobol permite priorizar qué parámetros experimentales o fisiológicos reducen mayormente la variabilidad clínica antes de realizar ensayos costosos.
+\end{itemize}
+
+Como extensiones naturales del proyecto dentro del centro de investigación se plantean: (i) incorporar compartimentos de enterocitos con metabolismo de primer paso (CYP3A4) y eflujo activo (P-gp) en la línea de modelos ACAT simplificados, (ii) formular problemas de control óptimo para el diseño de perfiles de liberación controlada que eviten zonas de alta extracción metabólica, y (iii) acelerar los bucles de población virtual y problemas inversos mediante subrogados o vectorización/compilación en Octave.

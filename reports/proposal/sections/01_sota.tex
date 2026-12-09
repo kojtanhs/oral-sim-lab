@@ -1,0 +1,75 @@
+\section{Estado del Arte: Evolución y Límites Matemáticos del Modelado de Absorción Oral}
+
+El modelado cuantitativo de la absorción gastrointestinal (GI) de fármacos por vía oral integra fenómenos fisicoquímicos (solubilidad, disolución, permeabilidad), fisiológicos (vaciado gástrico, tránsito intestinal, metabolismo de primer paso) y de formulación \cite{Yu1996a}. Desde la perspectiva de los sistemas dinámicos, la literatura se organiza en cuatro generaciones de modelos según su dependencia espacial y temporal, cada una con compromisos matemáticos que condicionan su capacidad predictiva.
+
+\subsection{Modelos de cuasi-equilibrio}
+
+\noindent \textbf{Síntesis del enfoque:} Formulaciones algebraicas estacionarias, como la hipótesis de partición de pH y el potencial de absorción, orientadas a estimar tendencias cualitativas mediante descriptores adimensionales como el número de dosis $D_0$ \cite{Yu1996a}.
+
+\noindent \textbf{Limitación estructural:} Al ser independientes de las variables espacial ($z$) y temporal ($t$), omiten la cinética de disolución, el tránsito y la degradación, impidiendo predecir tasas de absorción o perfiles plasmáticos \cite{Yu1996a}.
+
+\subsection{Modelos de estado estacionario}
+
+\noindent \textbf{Síntesis del enfoque:} Balances de masa macroscópicos y microscópicos (tanque de mezcla único y flujo pistón) que incorporan dependencia espacial para estimar la fracción de dosis absorbida ($F_a$) en función de la permeabilidad efectiva ($P_{\text{eff}}$) y el número de absorción ($An$) \cite{Yu1996a}.
+
+\noindent \textbf{Limitación estructural:} La hipótesis de estado estacionario ($\partial / \partial t = 0$) impide estimar la velocidad de absorción en el tiempo y desacopla el modelo de la farmacocinética sistémica \cite{Yu1996a}.
+
+\subsection{Modelos dinámicos clásicos: Dispersión (EDP) vs. Compartimentales (CAT)}
+
+Para capturar la evolución temporal de la absorción, la literatura consolidó dos paradigmas matemáticos:
+
+\paragraph{Enfoque continuo (Modelo de dispersión).} Describe el tránsito axial mediante una ecuación diferencial parcial (EDP) parabólica de advección-dispersión \cite{Yu1996b}:
+\begin{equation}
+    \frac{\partial C}{\partial t} = \alpha \frac{\partial^2 C}{\partial z^2} - v \frac{\partial C}{\partial z},
+\end{equation}
+donde $C(z,t)$ es la concentración luminal, $v$ la velocidad axial y $\alpha$ el coeficiente de dispersión efectivo. Aunque físicamente más realista, su uso quedó relegado por la dificultad analítica y numérica de acoplarle condiciones de frontera realistas (vaciado gástrico variable en volumen y concentración) y modelos farmacocinéticos sistémicos \cite{Yu1996a, Yu1996b}.
+
+\paragraph{Enfoque discreto (Modelo CAT y extensión no lineal).} Como alternativa tractable, el modelo CAT aproxima el tránsito intestinal mediante una cascada de $N=7$ compartimentos perfectamente mezclados en serie, gobernados por un sistema de ecuaciones diferenciales ordinarias (EDO) \cite{Yu1996b, Yu1998}:
+\begin{equation}
+    \frac{dY_n}{dt} = K_t Y_{n-1} - K_t Y_n - K_{an}(Y_n)\, Y_n - K_{dn} Y_n, \qquad n = 1, 2, \dots, 7,
+\end{equation}
+donde $Y_n$ representa el porcentaje de dosis en el compartimento $n$, $K_t$ es la constante de tránsito, $K_{dn}$ la tasa de degradación luminal y $K_{an}$ agrupa la absorción pasiva y los términos saturables de Michaelis--Menten \cite{YuCATSaturable}.
+
+\noindent \textbf{Limitaciones estructurales:}
+\begin{itemize}
+    \item El modelo CAT asume un número entero fijo de compartimentos y una tasa de tránsito $K_t$ constante e idéntica a lo largo del intestino, lo que limita la representación de sujetos con tránsitos heterogéneos \cite{Yu1998}.
+    \item En las extensiones no lineales con alta variabilidad fisiológica, el análisis de sensibilidad clásico se ha restringido a perturbaciones locales univariadas, omitiendo interacciones entre parámetros \cite{YuCATSaturable}.
+\end{itemize}
+
+\subsection{Modelos PBPK contemporáneos (ACAT, ADAM, GI-Sim) y el problema de la caja negra}
+
+Las plataformas actuales ---como ACAT en GastroPlus\textsuperscript{\texttrademark} (integrado mediante Runge--Kutta adaptativo de orden 4/5) \cite{Agoram2001}, ADAM en Simcyp\textsuperscript{\textregistered} y GI-Sim--- incorporan disolución dependiente del pH, supersaturación, precipitación, metabolismo intestinal y transporte activo \cite{OrBiToPBPK}.
+
+Sin embargo, persisten dos barreras para un entorno académico o de I+D: (i) la opacidad y costo de los simuladores comerciales frente a herramientas programables abiertas \cite{OrBiToPBPK}, y (ii) la incertidumbre paramétrica asociada a la variabilidad interindividual y a la escasez de factores de escalado \textit{in vitro--in vivo} robustos, lo que impulsa enfoques inversos \textit{middle-out} \cite{OrBiToPBPK, OrBiToInVitro}.
+
+\subsection{Síntesis de brechas matemáticas y oportunidades de extensión}
+
+La Tabla~\ref{tab:brechas_sota} sintetiza las limitaciones identificadas en la literatura y las vincula con las extensiones propuestas en GNU Octave.
+
+\begin{table}[htbp]
+\centering
+\caption{Síntesis de limitaciones matemáticas en el SOTA y aportes propuestos en GNU Octave.}
+\label{tab:brechas_sota}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Familia de modelos} & \textbf{Limitación matemática / numérica} & \textbf{Extensión propuesta (GNU Octave)} \\
+\midrule
+Cuasi-equilibrio y estado estacionario \cite{Yu1996a} &
+Independientes del tiempo; no estiman tasas de absorción ni perfiles plasmáticos $C_p(t)$. &
+Línea base analítica para verificación y contraste de modelos dinámicos. \\
+\addlinespace
+Modelo de dispersión (EDP) \cite{Yu1996b} &
+Solución analítica restringida; difícil acoplamiento con vaciado gástrico variable y modelos PK. &
+Discretización por Volúmenes Finitos (FVM) con condiciones de frontera de Danckwerts dependientes del tiempo. \\
+\addlinespace
+Modelo CAT lineal y saturable \cite{Yu1998, YuCATSaturable} &
+$K_t$ constante; análisis de sensibilidad únicamente local. &
+Tasas $K_t(t)$ variables; análisis de sensibilidad global (Sobol / Monte Carlo). \\
+\addlinespace
+ACAT / PBPK modernos \cite{Agoram2001, OrBiToPBPK} &
+Software comercial propietario (``caja negra''); problemas de identificabilidad y rigidez numérica. &
+Motor abierto y reproducible (\texttt{ode45}/\texttt{lsode}) para problemas inversos (\textit{middle-out}) y optimización. \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,51 @@
+\section{Resultados Preliminares: Fase 1 (Tránsito Intestinal)}
+
+Como primera etapa de verificación y validación, se reprodujo el análisis comparativo de Yu \textit{et al.} \cite{Yu1996b} entre el modelo compartimental de tránsito ($N$ compartimentos en serie) y el modelo continuo de dispersión sobre la distribución poblacional de tránsito intestinal humano ($\langle T_{si} \rangle = 199\,\text{min}$, $L = 350\,\text{cm}$).
+
+\subsection{Verificación numérica, estabilización y ajuste}
+
+El sistema lineal de EDOs para $N=7$ fue integrado mediante \texttt{ode45} ($\mathrm{RelTol}=10^{-8}$, $\mathrm{AbsTol}=10^{-10}$), obteniéndose un error máximo absoluto de $5.93 \times 10^{-9}\%$ respecto a la solución analítica cerrada (distribución acumulada de Erlang). Para evitar desbordamientos numéricos en la evaluación del término $e^{vL/\alpha}\operatorname{erfc}(a+b)$ del modelo de dispersión \cite{Yu1996a}, se implementó la reformulación exacta mediante la función error complementaria escalada $\operatorname{erfcx}(\cdot)$. Asimismo, la estimación inversa del coeficiente de dispersión mediante optimización acotada (\texttt{fminbnd} en $\alpha \in [0.05, 5.0]\,\text{cm}^2/\text{s}$) recuperó $\alpha_{\text{opt}} = 0.79\,\text{cm}^2/\text{s}$ ($\mathrm{SSE}=22.63$), en estrecha concordancia con el valor de referencia ($0.78\,\text{cm}^2/\text{s}$, $\mathrm{SSE}=20$) \cite{Yu1996b}.
+
+La Tabla~\ref{tab:phase1_sse} resume las sumas de errores al cuadrado (SSE) obtenidas en GNU Octave frente a los valores de literatura, y la Figura~\ref{fig:phase1_transit} muestra las curvas acumuladas resultantes.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparativa de SSE entre el modelo compartimental y el modelo de dispersión (Fase 1).}
+\label{tab:phase1_sse}
+\input{../../results/tables/phase1_sse.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{phase1_transit.pdf}
+\caption{Reproducción en GNU Octave de los perfiles acumulados de tránsito intestinal: sensibilidad al número de compartimentos ($N=5,7,9$) y contraste frente al modelo de dispersión y tanque de mezcla único.}
+\label{fig:phase1_transit}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Extensión numérica: EDP de dispersión (FVM) con vaciado gástrico variable}
+
+Para superar la restricción de reservorio infinito que impidió acoplar el vaciado gástrico al modelo de dispersión clásico \cite{Yu1996a, Yu1996b}, se reformuló la EDP en términos de densidad lineal de masa $u(z,t)$ acoplada a un estómago de primer orden ($dY_s/dt = -K_s Y_s$) mediante condiciones de frontera de Danckwerts:
+\begin{equation}
+    v\,u(0,t) - \alpha \frac{\partial u}{\partial z}(0,t) = K_s Y_s(t), \qquad \frac{\partial u}{\partial z}(L,t) = 0.
+\end{equation}
+La discretización espacial por Volúmenes Finitos (FVM) con esquema centrado de segundo orden ($\mathrm{Pe}_{\Delta z} \le 2$) garantizó una conservación global de masa con error máximo de $8.44 \times 10^{-12}\%$ para $M=100$ celdas. La Figura~\ref{fig:phase1_pde_gastric} contrasta la evolución acumulada en el colon frente al modelo CAT ($N=7$) bajo condiciones de ayunas ($T_{ge}=15\,\text{min}$) y posprandial ($T_{ge}=60\,\text{min}$), junto con la propagación espacial del pulso $u(z,t)$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{phase1_pde_gastric.pdf}
+\caption{Izquierda: comparación del tránsito acumulado hacia el colon entre la EDP-FVM y el modelo CAT ($N=7$) con vaciado gástrico acoplado. Derecha: perfiles espaciales de densidad lineal de dosis $u(z,t)$ en estado de ayunas ($T_{ge}=15\,\text{min}$).}
+\label{fig:phase1_pde_gastric}
+\end{figure}
+
+\subsection{Benchmark de rigidez numérica}
+
+Dado que el paquete estándar de GNU Octave en Debian 13 no incorpora soporte para SUNDIALS (\texttt{ode15s}), la evaluación implícita se ejecutó mediante \texttt{lsode} (BDF/Gear en Fortran) frente a \texttt{ode45} y \texttt{ode23s}. Al refinar la malla espacial ($M \in \{20, 40, 80, 120\}$), la Tabla~\ref{tab:phase1_pde_benchmark} evidencia rigidez parabólica: los pasos del método explícito \texttt{ode45} escalan cuadráticamente como $O(M^2)$, pasando de $493$ a $15\,929$ pasos ($15.76\,\text{s}$). En contraste, \texttt{lsode} resuelve la malla más fina en $0.029\,\text{s}$, logrando una aceleración superior a $540\times$. Por su parte, \texttt{ode23s} mantiene un número de pasos casi constante al refinar $M$, pero su sobrecosto interpretado lo descarta frente a BDF para simulaciones poblacionales.
+
+\begin{table}[htbp]
+\centering
+\caption{Benchmark de desempeño y rigidez numérica sobre la EDP-FVM ($\mathrm{RelTol}=10^{-4}$, $\mathrm{AbsTol}=10^{-6}$, $T_{ge}=15\,\text{min}$).}
+\label{tab:phase1_pde_benchmark}
+\input{../../results/tables/phase1_pde_benchmark.tex}
+\end{table}

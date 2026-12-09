@@ -1,0 +1,29 @@
+\section{Resultados Preliminares: Fase 3 (Absorción No Lineal e Integrador MPRK22)}
+
+En la tercera fase se implementó el modelo CAT extendido con absorción simultánea pasiva y saturable (cinética de Michaelis--Menten activa en los cuatro primeros compartimentos intestinales) junto con degradación luminal, tomando como caso de validación la cefatrizina a dosis orales de $250$, $500$ y $1000\,\text{mg}$ \cite{YuCATSaturable}. Adicionalmente, se desarrolló en \texttt{src/solvers/} un integrador propio \textit{Modified Patankar--Runge--Kutta} de orden 2 (\texttt{MPRK22}), diseñado para garantizar positividad y conservación exacta de masa en sistemas compartimentales no lineales.
+
+\subsection{Calibración inversa (\textit{middle-out}) y perfiles dosis-dependientes}
+
+Formulando el sistema en forma conservativa $\dot{\mathbf{y}} = \mathbf{R}(\mathbf{y})\mathbf{y}$, se resolvió el problema inverso en espacio logarítmico ($\boldsymbol{\theta} = \log(V_{\max}, K_m, K_{a,\text{pas}}, K_d)$) acoplando \texttt{MPRK22} al optimizador Nelder--Mead sobre las 12 métricas de balance de masa reportadas por Yu y Amidon \cite{YuCATSaturable}. La calibración alcanzó $\mathrm{SSE} = 5.11$ ($V_{\max} = 50.54\,\text{mg/h}$, $K_m = 0.240\,\text{mg/mL}$, $K_{a,\text{pas}} = 0.0862\,\text{h}^{-1}$, $K_d = 0.1052\,\text{h}^{-1}$).
+
+La Tabla~\ref{tab:phase3_cefatrizine} confirma que el modelo reproduce la caída no lineal de la fracción absorbida ($72.9\% \to 61.2\% \to 48.5\%$ frente a $[74, 61, 48]\%$ de referencia), el incremento relativo de la vía pasiva y el aumento paralelo de la fracción degradada y excretada al colon al saturarse el transportador. El panel izquierdo de la Figura~\ref{fig:phase3_cefatrizine} muestra los perfiles plasmáticos $C_p(t)$ resultantes, evidenciando un crecimiento subproporcional de $C_{\max}$ ($7.77$, $12.20$ y $17.94\,\text{mg/L}$).
+
+\begin{table}[htbp]
+\centering
+\caption{Partición de masa dosis-dependiente para cefatrizina en GNU Octave frente a los valores de referencia de Yu y Amidon \cite{YuCATSaturable}.}
+\label{tab:phase3_cefatrizine}
+\input{../../results/tables/phase3_cefatrizine_table.tex}
+\end{table}
+
+\subsection{Verificación numérica de \texttt{MPRK22} frente a RK4}
+
+El panel derecho de la Figura~\ref{fig:phase3_cefatrizine} verifica la convergencia de \texttt{MPRK22} sobre la dosis de $500\,\text{mg}$ ($\Delta t \in \{0.1, 0.05, 0.025, 0.0125\}\,\text{h}$) frente a una solución de referencia de alta precisión ($\mathrm{RelTol}=10^{-11}$), alcanzando un orden empírico $\ge 2$ ($2.13\text{--}2.30$) y conservación de masa a precisión de máquina ($\le 1.14 \times 10^{-13}\%$). En la prueba de estrés con paso grueso ($\Delta t = 0.8\,\text{h}$), el esquema explícito RK4 clásico pierde estabilidad y genera valores negativos no físicos ($\min Y_{\text{RK4}} = -3.65 \times 10^{7}$), mientras que \texttt{MPRK22} preserva incondicionalmente la positividad ($\min Y_{\text{MPRK22}} = 0$) y el balance global de masa.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{phase3_cefatrizine.pdf}
+\caption{Izquierda: perfiles plasmáticos dosis-dependientes de cefatrizina calibrados en GNU Octave. Derecha: estudio de convergencia $O(\Delta t^2)$ del integrador conservativo \texttt{MPRK22} en escala log--log.}
+\label{fig:phase3_cefatrizine}
+\end{figure}
+
+\FloatBarrier

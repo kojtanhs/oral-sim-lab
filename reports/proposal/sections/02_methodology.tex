@@ -1,0 +1,98 @@
+\section{Metodología Computacional y Análisis de Esquemas Numéricos}
+
+La implementación computacional se desarrolla íntegramente en \textbf{GNU Octave} sobre Linux (Debian 13), garantizando reproducibilidad científica y auditabilidad total frente a los simuladores comerciales \cite{OrBiToPBPK}. La estrategia sigue dos etapas: (i) reproducción de los modelos de referencia mediante el integrador clásico de la literatura, y (ii) evaluación comparativa de esquemas numéricos avanzados orientados a mejorar estabilidad, precisión y eficiencia computacional.
+
+\subsection{Diagnóstico numérico del sistema CAT/ACAT}
+
+En su forma general, los sistemas dinámicos de absorción oral pueden escribirse bajo una estructura aditiva de flujo lineal y reacción no lineal:
+\begin{equation}
+    \frac{d\mathbf{y}}{dt} = \mathbf{A}\,\mathbf{y}(t) + \mathbf{g}\big(t, \mathbf{y}(t); \boldsymbol{\theta}\big), \qquad \mathbf{y}(0) = \mathbf{y}_0 \ge \mathbf{0},
+\end{equation}
+donde $\mathbf{A}$ es una matriz dispersa que codifica el tránsito gastrointestinal y la difusión pasiva lineal, mientras que $\mathbf{g}(t,\mathbf{y};\boldsymbol{\theta})$ agrupa disolución, precipitación, transporte activo saturable (Michaelis--Menten) y metabolismo de primer paso \cite{YuCATSaturable, Agoram2001}.
+
+Aunque la referencia comercial emplea Runge--Kutta explícito adaptativo de orden 4/5 (RK45) \cite{Agoram2001}, la estructura matemática del problema presenta tres desafíos numéricos:
+\begin{enumerate}
+    \item \textbf{Rigidez multiescala (\textit{stiffness}):} La coexistencia de escalas rápidas (difusión espacial en mallas finas, precipitación dependiente del pH o saturación enzimática) con procesos lentos (tránsito y eliminación sistémica) restringe severamente el paso temporal de los métodos explícitos \cite{Agoram2001, OrBiToPBPK}.
+    \item \textbf{Conservación de masa y positividad:} La solución física debe satisfacer $y_i(t) \ge 0$ y preservar el balance de masa global.
+    \item \textbf{Discontinuidades e hitos fisiológicos:} Eventos como el agotamiento de partícula, el inicio de precipitación o el vaciado gástrico pulsátil introducen derivadas discontinuas que degradan el orden efectivo de integración \cite{OrBiToPBPK}.
+\end{enumerate}
+
+\subsection{Esquemas numéricos evaluados y métricas de V\&V}
+
+La Tabla~\ref{tab:metodos_numericos} resume las familias de integradores contempladas en el protocolo experimental. Cada integrador se evalúa mediante error relativo frente a soluciones exactas o de alta precisión, conservación de masa, detección de valores negativos espurios y costo computacional acumulado.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparativa de esquemas de integración numérica propuestos para GNU Octave.}
+\label{tab:metodos_numericos}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Esquema numérico} & \textbf{Implementación} & \textbf{Propiedad clave y justificación} \\
+\midrule
+RK4 / RK45 explícito adaptativo (\textit{baseline}) &
+\texttt{ode45} &
+Reproducción directa de los resultados de CAT y ACAT \cite{Agoram2001}; línea base de eficiencia. \\
+\addlinespace
+BDF / Gear implícito de orden variable &
+\texttt{lsode} (\texttt{ode15s}) &
+Estabilidad frente a rigidez parabólica y cinéticas saturables en competencia; compilado en Fortran en Debian 13. \\
+\addlinespace
+Métodos de Rosenbrock ($L$-estables) &
+\texttt{ode23s} &
+Amortiguación robusta de modos rápidos; útil para evaluar el costo de implementaciones interpretadas frente a BDF compilado. \\
+\addlinespace
+Patankar--Runge--Kutta modificado (MPRK) &
+Módulo propio &
+Garantiza positividad ($y_i \ge 0$) y conservación exacta de masa en sistemas compartimentales no lineales. \\
+\addlinespace
+Esquemas IMEX / Exponenciales &
+Módulo propio &
+Explota la estructura $\mathbf{A}\mathbf{y} + \mathbf{g}(\mathbf{y})$ integrando exactamente el tránsito lineal. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Valor estratégico y ahorros operativos para el centro de I+D}
+
+Adoptar una arquitectura abierta en \textbf{GNU Octave} sobre Debian 13 no solo resuelve las necesidades numéricas del modelado de absorción oral, sino que aporta ahorros directos en costos de infraestructura de software, tiempo de investigación y diseño experimental:
+
+\begin{itemize}
+    \item \textbf{Eliminación de costos de licenciamiento y dependencia de caja negra:} Evita licencias comerciales recurrentes y permite inspeccionar, modificar y extender cada ecuación o esquema numérico (como \texttt{MPRK22} o discretizaciones FVM), algo restringido en herramientas propietarias cerradas \cite{OrBiToPBPK}.
+    \item \textbf{Reducción del ensayo y error experimental:} En el desarrollo biofarmacéutico convencional, gran parte del esfuerzo se invierte en pruebas empíricas de formulación, ensayos de control de calidad poco predictivos y estudios animales o clínicos costosos \cite{OrBiToInVitro}. La simulación mecanística permite explorar escenarios (\textit{in silico}) de dosis, permeabilidad, vaciado gástrico y liberación antes de comprometer reactivos, equipos o estudios \textit{in vivo} \cite{Agoram2001, OrBiToPBPK}.
+    \item \textbf{Eficiencia en estudios poblacionales y análisis de sensibilidad:} Reemplazar esquemas explícitos sensibles a la rigidez por integradores implícitos (\texttt{lsode}) o conservativos (\texttt{MPRK22}) reduce los tiempos de evaluación en barridos paramétricos, calibración inversa (\textit{middle-out}) y cohortes virtuales ($2\,100$ simulaciones ejecutadas en $265.13\,\text{s}$ en la Fase~4).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Resumen de ahorros y beneficios del entorno GNU Octave para el centro de investigación.}
+\label{tab:ahorros_centro}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Eje de ahorro / valor} & \textbf{Mecanismo en el proyecto} & \textbf{Impacto para el centro de I+D} \\
+\midrule
+Costos de software y licencias &
+Stack libre en Debian 13 (Octave + LaTeX) sin licencias comerciales ni \textit{toolboxes} pagos \cite{OrBiToPBPK}. &
+Cero costo recurrente por asiento y libertad para desplegar en múltiples estaciones o nodos. \\
+\addlinespace
+Auditoría y extensión científica &
+Código modular propio en \texttt{src/} y \texttt{experiments/} con trazabilidad total de ecuaciones y datos. &
+Facilita publicaciones, tesis, convenios y adaptación a líneas propias del centro. \\
+\addlinespace
+Esfuerzo experimental \textit{in vitro}/\textit{in vivo} &
+Priorización \textit{in silico} y análisis global de sensibilidad (Sobol) sobre parámetros críticos \cite{OrBiToInVitro}. &
+Menos experimentos repetitivos a ciegas y mejor orientación de ensayos biorelevantes y \textit{QbD} \cite{OrBiToPBPK}. \\
+\addlinespace
+Tiempo de cómputo en simulaciones múltiples &
+Uso de \texttt{lsode} (hasta $>540\times$ más rápido que \texttt{ode45} en $M=120$) y \texttt{MPRK22} sin truncamientos. &
+Viabiliza simulaciones poblacionales y ajustes inversos en tiempos razonables. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Entorno de cómputo de bajo costo.}
+Las simulaciones de referencia y los experimentos preliminares se ejecutaron en una estación portátil modesta (\texttt{AMD Ryzen 5 3450U}, 4 núcleos/8 hilos, \texttt{3.3\,GiB} de RAM, almacenamiento NVMe) bajo \textbf{Debian 13} (\texttt{GNU Octave 9.4.0}). Haber completado las cuatro fases ---incluyendo la extensión FVM, la calibración inversa y $2\,100$ evaluaciones de sensibilidad global en $265.13\,\text{s}$--- en hardware de capacidad limitada evidencia que el ahorro en licencias y requisitos computacionales no compromete la viabilidad técnica del marco, y que el diseño numérico adecuado compensa las restricciones de hardware.
+
+
+\FloatBarrier

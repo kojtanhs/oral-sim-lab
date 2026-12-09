@@ -1,0 +1,25 @@
+\section{Resultados Preliminares: Fase 2 (Modelo CAT Lineal y Acoplamiento PK)}
+
+En la segunda fase se incorporó la absorción pasiva lineal ($K_a = 2An / \langle T_{si} \rangle$) acoplada a un modelo farmacocinético sistémico de un compartimento ($D_0 = 100\,\text{mg}$, $V_d = 50\,\text{L}$, $t_{1/2,\text{el}} = 180\,\text{min}$) con vaciado gástrico en ayunas ($T_{ge} = 15\,\text{min}$), evaluando tanto el sistema compartimental CAT ($N=7$) como la extensión continua EDP-FVM ($M=100$) mediante \texttt{lsode}.
+
+\subsection{Fracción absorbida y perfiles plasmáticos}
+
+El panel izquierdo de la Figura~\ref{fig:phase2_linear_pk} verifica la relación teórica $F_a(An)$ frente a los modelos límite de tanque único ($N=1$) y flujo pistón ($N \to \infty$) \cite{Yu1996a}. Los puntos numéricos de la EDP-FVM coinciden estrechamente con la curva analítica de CAT ($N=7$).
+
+El panel derecho de la Figura~\ref{fig:phase2_linear_pk} y la Tabla~\ref{tab:phase2_pk_metrics} contrastan los perfiles de concentración plasmática $C_p(t)$ para tres regímenes de permeabilidad ($An \in \{0.2, 1.0, 4.0\}$). Ambos modelos arrojan métricas farmacocinéticas prácticamente indistinguibles ($|\Delta F_a| \le 0.31\%$, $|\Delta C_{\max}| < 0.01\,\text{mg/L}$), con conservación global de masa a precisión de máquina ($1.56 \times 10^{-13}\%$ en CAT y $5.06 \times 10^{-12}\%$ en EDP-FVM). Esto demuestra numéricamente que el modelo continuo de dispersión puede acoplarse de forma directa y eficiente a esquemas farmacocinéticos sistémicos, superando la restricción reportada en la literatura clásica \cite{Yu1999CAT}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{phase2_linear_pk.pdf}
+\caption{Izquierda: fracción de dosis absorbida $F_a$ en función del número de absorción $An$ (CAT, flujo pistón, tanque único y EDP-FVM). Derecha: perfiles plasmáticos $C_p(t)$ comparando CAT ($N=7$, línea sólida) frente a EDP-FVM ($M=100$, guiones).}
+\label{fig:phase2_linear_pk}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparativa de métricas farmacocinéticas entre CAT ($N=7$) y EDP-FVM ($M=100$) para tres regímenes de permeabilidad ($T_{ge}=15\,\text{min}$).}
+\label{tab:phase2_pk_metrics}
+\input{../../results/tables/phase2_pk_metrics.tex}
+\end{table}
+
+\FloatBarrier
