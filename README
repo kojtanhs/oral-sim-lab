@@ -1,68 +1,38 @@
 ORAL-SIM-LAB
 ============
 
-ORAL-SIM-LAB
-============
+Commercial drug absorption simulators are expensive, locked down, and
+behave like black boxes. We do not need them to do serious science.
 
-A personal R&D sandbox for rebuilding and testing classic simulations of
-how things move and get absorbed over time.
+oral-sim-lab is an open-source effort from academia to stand toe-to-toe
+with commercial software. The goal is simple: simulate how oral drugs
+travel and get absorbed in the human body using clean, transparent code
+that anyone can inspect, tweak, and run on everyday hardware.
 
-Developed within the framework of the Applied Mathematics chair at
-Universidad Salvadoreña Alberto Masferrer (USAM), 2026.
-
-Most standard tools in this area are expensive black boxes. The idea here
-is straightforward: reproduce the baseline experiments from scratch using
-free, open-source software (GNU Octave), verify that everything matches up,
-and then test a few ideas of my own to make the simulations cleaner and
-faster.
-
-
-DIRECTORY LAYOUT
-----------------
-
-  data/         Small reference datasets used to check results.
-  docs/         Drafts, notes, and write-ups.
-  experiments/  Step-by-step scripts organized by phase:
-                  - phase1_transit/
-                  - phase2_linear/
-                  - phase3_nonlinear/
-                  - phase4_extensions/
-  results/      Generated plots and logs (kept local, ignored by git).
-  src/          Shared code used across experiments:
-                  - models/   Core model functions.
-                  - solvers/  Custom numerical tools.
-                  - utils/    Helper functions and plotting.
+This project was born in 2026 during the Applied Mathematics course for
+the undergraduate program in Chemistry and Pharmacy at Universidad
+Salvadoreña Alberto Masferrer (USAM), El Salvador. It is a living lab --
+models and experiments will keep evolving, while the core structure
+stays the same.
 
 
-REQUIREMENTS
-------------
+PROJECT LAYOUT
+--------------
 
-Built and tested on Debian 13 with GNU Octave.
-
-  sudo apt update
-  sudo apt install octave
-
-
-USAGE
------
-
-Run any experiment directly from the project root. For example:
-
-  octave --persist experiments/phase1_transit/fase1_transito.m
+  src/          Core models, solvers, and helper utilities.
+  experiments/  Simulation scripts organized by research phase.
+  data/         Reference datasets for testing and validation.
+  results/      Generated plots and tables.
+  reports/      LaTeX source files and compiled PDF reports.
+  references/   Key literature behind the project.
+  docs/         Extra notes and documentation.
 
 
-USAGE
------
+GETTING STARTED
+---------------
 
-Run any experiment directly from the project root. For example:
+Grab GNU Octave (and a standard LaTeX setup if you want to rebuild the
+reports), open a terminal at the project root, and run any script inside
+experiments/.
 
-  octave --persist experiments/phase1_transit/fase1_transito.m
-
-
-NOTES
------
-
-- Academic context: Applied Mathematics, Universidad Salvadoreña Alberto
-  Masferrer (2026).
-- Work in progress; phases are added and updated as they get validated.
-- Output files in results/ are not tracked to keep the repository light.
+No licenses, no paywalls, no hidden equations. Just math and code.
