@@ -1,0 +1,25 @@
+\section{Síntesis Comparativa y Plan de Implementación}
+
+Los cinco esquemas desarrollados en esta propuesta demuestran que la transición desde modelos compartimentales básicos (CAT) hacia arquitecturas mecanísticas tipo ACAT y semi-PBPK puede realizarse de manera completamente abierta, modular y auditable en GNU Octave sobre hardware modesto. La Tabla~\ref{tab:synthesis_schemes} resume el contraste entre la literatura base y los aportes de \texttt{oral-sim-lab}.
+
+\begin{table}[htbp]
+\centering
+\caption{Síntesis de los cinco esquemas multicompartimentales frente a la literatura de referencia.}
+\label{tab:synthesis_schemes}
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+\textbf{Esquema} & \textbf{Referencia y Fenómeno Reproducido} & \textbf{Aporte / Mejora en \texttt{oral-sim-lab}} \\
+\midrule
+1. PK Sistémico (1--3 comp.) & Yu \textit{et al.} \cite{Yu1996a, Yu1999CAT}; Agoram \textit{et al.} \cite{Agoram2001}. Atenuación de $C_{\max}$ y fase terminal multifásica. & Módulo polimórfico abierto (\texttt{pk\_systemic\_multicomp.m}) desacoplado del bloque GI. \\
+2. Sólido + Disuelto & Yu \textit{et al.} \cite{Yu1996a}; Agoram \textit{et al.} \cite{Agoram2001}; OrBiTo \cite{OrBiToPBPK}. Caída de $F_a$ y mayor llegada al colon por baja $C_s$. & Aislamiento transparente de la saturación luminal con contabilidad separada de \texttt{Colon\_U} y \texttt{Colon\_D}. \\
+3. Enterocito + Eflujo/Met. & Agoram \textit{et al.} \cite{Agoram2001}; OrBiTo \cite{OrBiToPBPK}. Pérdida presistémica por CYP3A y eflujo P-gp distal. & Descomposición factorial conmutable y parametrización vectorial por segmento intestinal. \\
+4. Ventanas Regionales & Agoram \textit{et al.} \cite{Agoram2001}; Yu y Amidon \cite{Yu1999CAT}. Heterogeneidad zonal y base estructural de doble pico. & Generalización vectorial $\mathbf{K}_a \in \mathbb{R}^N$ sin interrupciones artificiales del vaciado gástrico. \\
+5. Semi-PBPK Hepático & Agoram \textit{et al.} \cite{Agoram2001}; OrBiTo \cite{OrBiToPBPK}. Primer paso hepático saturable y efecto de $Q_H$. & Balance diferencial explícito en $V_{\text{liv}}$ con auditoría de masa metabólica y renal. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Hoja de Ruta para el Centro de Investigación}
+Para consolidar esta plataforma en proyectos aplicados del centro, se proponen tres hitos inmediatos: (1) acoplar los cinco módulos en un simulador unificado configurable con integración conservativa \texttt{MPRK22}; (2) calibrar casos de estudio prioritarios (como amoxicilina por solubilidad limitada + transporte saturable, o sustratos con primer paso intestinal/hepático) bajo el enfoque \textit{middle-out}; y (3) ejecutar análisis globales de sensibilidad de Sobol sobre cohortes virtuales para orientar el diseño experimental y de formulación.
+
+\FloatBarrier

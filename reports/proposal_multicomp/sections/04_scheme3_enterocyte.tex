@@ -1,0 +1,45 @@
+\section{Esquema 3: Compartimento de Enterocito con Metabolismo de Primer Paso y Eflujo Saturable}
+
+\subsection{Formulación Matemática y Referencias Base}
+En el modelo CAT original se omite la barrera metabólica y de transporte de la pared intestinal \cite{Yu1999CAT}. Para superar esta limitación, Agoram \textit{et al.} \cite{Agoram2001} introducen en el marco ACAT una serie de compartimentos de enterocitos acoplados a cada segmento luminal, donde el fármaco absorbido a través de la membrana apical enfrenta tres procesos competitivos: eflujo activo saturable de regreso al lumen (mediado por transportadores como P-gp), biotransformación enzimática en la pared intestinal (principalmente CYP3A4) y transferencia basolateral hacia la circulación portal. Asimismo, la revisión del consorcio OrBiTo \cite{OrBiToPBPK} destaca que marcos como ADAM y ACAT incorporan abundancias regionales de enzimas y transportadores de eflujo a lo largo del intestino delgado para modelar su interacción no lineal.
+
+En nuestro esquema, cada segmento intestinal $n = 1, \dots, N$ ($N=7$) acopla la masa luminal disuelta $D_n$ con la masa intracelular en el enterocito $E_n$ (de volumen $V_{e,n}$ y concentración $C_{e,n} = E_n / V_{e,n}$):
+\begin{align}
+\frac{dD_n}{dt} &= \text{Entrada}_{D,n} - K_t D_n - k_{\text{abs}} D_n + k_{\text{eff},n}(C_{e,n}) E_n, \\
+\frac{dE_n}{dt} &= k_{\text{abs}} D_n - \Big(k_{\text{eff},n}(C_{e,n}) + k_{\text{met}} + k_{\text{bas}}\Big) E_n,
+\end{align}
+donde la tasa efectiva de eflujo saturable sigue una cinética de Michaelis--Menten dependiente de la región:
+\begin{equation}
+k_{\text{eff},n}(C_{e,n}) = \frac{V_{\max,\text{eff},n} / V_{e,n}}{K_{m,\text{eff}} + C_{e,n}},
+\end{equation}
+con capacidad máxima $V_{\max,\text{eff},n}$ creciente hacia los segmentos distales del intestino delgado.
+
+\subsection{Resultados Reproducidos}
+Para una dosis oral de $200\,\text{mg}$ ($K_s = 4.0\,\text{h}^{-1}$, $K_t = 2.11\,\text{h}^{-1}$, $k_{\text{abs}} = 0.80\,\text{h}^{-1}$, $k_{\text{bas}} = 1.20\,\text{h}^{-1}$, $V_d = 15\,\text{L}$, $k_e = 0.35\,\text{h}^{-1}$), la Tabla~\ref{tab:scheme3} y la Figura~\ref{fig:scheme3} reproducen el efecto escalonado de la barrera intestinal reportado en la literatura \cite{Agoram2001, OrBiToPBPK}:
+\begin{itemize}
+    \item \textbf{Metabolismo intestinal de primer paso:} Al activar el metabolismo en pared ($k_{\text{met}} = 0.90\,\text{h}^{-1}$ sin eflujo), la fracción que alcanza la circulación sistémica cae de $89.5\%$ a $51.1\%$, perdiéndose $38.3\%$ de la dosis en los enterocitos y reduciendo $C_{\max}$ de $6.07\,\text{mg/L}$ a $3.73\,\text{mg/L}$.
+    \item \textbf{Interacción entre metabolismo y eflujo saturable:} Al añadir eflujo activo hacia el lumen ($K_{m,\text{eff}} = 0.05\,\text{mg/mL}$ y gradiente distal de $V_{\max,\text{eff}}$), la entrada sistémica desciende adicionalmente hasta $34.9\%$ y $C_{\max}$ cae a $2.64\,\text{mg/L}$, mientras la fracción metabolizada acumulada se ajusta a $26.2\%$ al redistribuirse el fármaco hacia el tránsito luminal.
+\end{itemize}
+
+\subsection{Aportes y Mejoras Frente a la Literatura}
+Frente a las implementaciones cerradas descritas en \cite{Agoram2001, OrBiToPBPK}, el módulo \texttt{gi\_enterocyte\_efflux\_met.m} aporta:
+\begin{enumerate}
+    \item \textbf{Descomposición factorial auditable:} Permite conmutar de forma independiente el metabolismo intestinal y el eflujo regional saturable bajo idénticas condiciones de tránsito y depuración sistémica, aislando con precisión el peso de cada barrera en la pérdida de biodisponibilidad.
+    \item \textbf{Parametrización regional explícita y extensible:} Al definir $V_{\max,\text{eff},n}$ y $V_{e,n}$ como vectores por segmento, el esquema admite incorporar perfiles fisiológicos experimentales de expresión de P-gp o CYP3A4 directamente en GNU Octave sin dependencias propietarias.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Impacto del metabolismo en pared intestinal y del eflujo saturable sobre la entrada sistémica y $C_{\max}$ en el Esquema 3 ($D_0=200\,\text{mg}$, $N=7$).}
+\label{tab:scheme3}
+\input{../../results/tables/scheme3_enterocyte_efflux_met.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{scheme3_enterocyte_efflux_met.pdf}
+\caption{Perfiles de concentración central $C_1(t)$ comparando la ausencia de barrera, el metabolismo intestinal aislado y la combinación de metabolismo más eflujo saturable.}
+\label{fig:scheme3}
+\end{figure}
+
+\FloatBarrier

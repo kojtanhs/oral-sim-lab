@@ -1,0 +1,59 @@
+\section{Fundamentos Teóricos: Modelos Multicompartimentales, CAT, ACAT y PBPK}
+
+Para contextualizar los cinco esquemas desarrollados en este documento, esta sección define la jerarquía conceptual y matemática que va desde los modelos compartimentales clásicos hasta las arquitecturas mecanísticas basadas en fisiología.
+
+\subsection{Taxonomía de los Modelos de Absorción Oral}
+Siguiendo la clasificación propuesta por Yu \textit{et al.} \cite{Yu1996a}, los modelos matemáticos de absorción oral se agrupan en tres niveles según su dependencia de las variables espacial ($z$) y temporal ($t$):
+\begin{enumerate}
+    \item \textbf{Modelos de cuasi-equilibrio} (independientes de $z$ y $t$): incluyen la hipótesis de pH-partición y el potencial de absorción. Ofrecen guías cualitativas a partir de propiedades fisicoquímicas, pero no cuantifican la cinética de absorción.
+    \item \textbf{Modelos de estado estacionario} (dependientes de $z$, independientes de $t$): abarcan el modelo de película y los balances de masa macroscópico y microscópico (formulados mediante números adimensionales de absorción $An$, dosis $Do$, disolución $Dn$ y Damköhler $Da$). Estiman la fracción absorbida $F_a$, pero su supuesto estacionario impide acoplarlos directamente a perfiles plasmáticos $C_p(t)$.
+    \item \textbf{Modelos dinámicos} (dependientes de $t$, y opcionalmente de $z$): comprenden el tanque único de mezclado, los modelos de dispersión en ecuaciones diferenciales parciales (EDP) y los modelos compartimentales en serie (CAT y sus extensiones). Son los únicos capaces de predecir simultáneamente $F_a$, la tasa de absorción y las curvas de concentración plasmática.
+\end{enumerate}
+
+\subsection{Modelos Multicompartimentales en Farmacocinética y Tránsito GI}
+Un \textbf{modelo multicompartimental} discretiza un sistema fisiológico continuo en un conjunto finito de compartimentos bien mezclados, interconectados por flujos de transferencia gobernados por sistemas de ecuaciones diferenciales ordinarias (EDO) que conservan la masa:
+\begin{itemize}
+    \item \textbf{En el tracto gastrointestinal (tránsito en serie):} Tratar todo el intestino delgado como un único compartimento de mezclado (``caja negra'') implica que una fracción del fármaco pasa al colon inmediatamente para cualquier $t > 0$, lo cual contradice la fisiología humana y subestima sistemáticamente $F_a$ \cite{Yu1996a, Yu1996b}. Discretizar el intestino en $N$ compartimentos en serie genera una distribución acumulada de tiempos de residencia (tipo Erlang/Gamma) que captura la dispersión axial sin la complejidad numérica de una EDP \cite{Yu1996b}.
+    \item \textbf{En la disposición sistémica (modelos mamilares abiertos):} El organismo se divide en un compartimento central (plasma y tejidos altamente perfundidos, volumen $V_1$) donde ingresa el fármaco y ocurre la eliminación ($k_{10}$), acoplado de forma reversible mediante microconstantes ($k_{12}, k_{21}, k_{13}, k_{31}$) a uno o dos compartimentos periféricos que representan tejidos de equilibrio más lento \cite{Yu1999CAT, Agoram2001}.
+\end{itemize}
+
+\subsection{El Modelo CAT (\textit{Compartmental Absorption and Transit})}
+El modelo \textbf{CAT}, formulado por Yu, Crison y Amidon \cite{Yu1996b, Yu1999CAT}, establece una representación fisiológicamente calibrada del intestino delgado a partir del análisis estadístico de más de $400$ tiempos de tránsito intestinal en humanos (media $\langle T_{si} \rangle \approx 199\,\text{min} \approx 3.32\,\text{h}$). Al minimizar la suma de cuadrados residuales frente a la distribución acumulada de tránsito, $N=7$ compartimentos resultó óptimo ($\text{SSE}=8$ frente a $79$ para $N=5$ y $52$ para $N=9$), definiendo una constante de tránsito uniforme $K_t = N / \langle T_{si} \rangle \approx 2.11\,\text{h}^{-1}$ \cite{Yu1996b, YuCATSaturable}.
+
+Anatómicamente, la primera mitad del compartimento $1$ se asocia al duodeno, el resto del compartimento $1$ junto con los compartimentos $2$ y $3$ al yeyuno, y los compartimentos $4$ a $7$ al íleon \cite{Yu1996b}. En su versión base, CAT acopla vaciado gástrico y permeabilidad efectiva $P_{\text{eff}}$ bajo disolución instantánea y absorción lineal unidireccional \cite{Yu1999CAT}; posteriormente, el \textbf{CAT extendido} incorporó transporte saturable de Michaelis--Menten y degradación luminal \cite{YuCATSaturable}. No obstante, el CAT original omite la cinética de disolución, la dependencia del pH, la absorción colónica, el metabolismo en pared intestinal, el eflujo activo y la extracción hepática de primer paso \cite{Agoram2001}.
+
+\subsection{El Modelo ACAT (\textit{Advanced CAT}) y Marcos Mecanísticos Contemporáneos}
+Para superar las restricciones del CAT original, Agoram \textit{et al.} \cite{Agoram2001} introdujeron el modelo \textbf{ACAT} (implementado en GastroPlus\texttrademark{}), que amplía la estructura a \textbf{18 compartimentos} ($9$ luminales ---estómago, $7$ de intestino delgado y colon--- más $9$ compartimentos paralelos de enterocitos) y rastrea \textbf{seis estados físicos} del fármaco: no liberado, sólido no disuelto, disuelto, degradado, metabolizado y absorbido. Sus características distintivas incluyen:
+\begin{itemize}
+    \item Transferencia \textbf{bidireccional} (absorción/exsorción) controlada por gradientes de concentración a través de las membranas apical y basolateral \cite{Agoram2001}.
+    \item Parámetros fisiológicos regionales dependientes del segmento (pH, volumen, tiempos de tránsito y factores de escala de absorción \textit{ASF} que corrigen la relación área/volumen y el $\log D$) \cite{Agoram2001, OrBiToPBPK}.
+    \item Integración acoplada de disolución/precipitación, transporte activo de influjo/eflujo (P-gp), metabolismo intestinal (CYP3A4) y extracción hepática de primer paso vía vena porta \cite{Agoram2001, OrBiToPBPK}.
+\end{itemize}
+En la literatura actual (consorcio OrBiTo \cite{OrBiToPBPK}), arquitecturas mecanísticas equivalentes sustentan plataformas como \textbf{ADAM} (Simcyp, con dinámica temporal de fluidos y micelas biliares), \textbf{PK-Sim} (con subcompartimentos vasculares, intersticiales y celulares) y \textbf{GI-Sim}.
+
+\subsection{Modelado PBPK y Semi-PBPK}
+La \textbf{Farmacocinética Basada en Fisiología (PBPK)} ---cuyos orígenes se remontan a Teorell (1937) y Bischoff y Dedrick (1968)--- sustituye los compartimentos empíricos por órganos y tejidos anatómicamente reales conectados mediante flujos sanguíneos fisiológicos, volúmenes orgánicos y coeficientes de partición tejido:plasma ($K_p$) \cite{OrBiToPBPK}.
+
+En su aplicación moderna destacan dos distinciones metodológicas clave \cite{OrBiToPBPK}:
+\begin{itemize}
+    \item \textbf{Enfoque \textit{bottom-up} frente a \textit{middle-out}:} Aunque el PBPK nació como un enfoque estrictamente \textit{bottom-up} (predecir \textit{in vivo} únicamente a partir de datos \textit{in vitro}/\textit{in silico} y fisiología), la práctica actual favorece el enfoque \textbf{\textit{middle-out}} (``predecir, aprender y confirmar''), donde los datos clínicos disponibles refinan parámetros mecanísticos inciertos.
+    \item \textbf{PBPK de cuerpo completo frente a \textit{semi-PBPK} (reducido):} Cuando el interés se concentra en órganos específicos ---como intestino e hígado en absorción oral e interacciones de primer paso---, agrupar los tejidos secundarios en compartimentos central y periférico da lugar a modelos \textbf{semi-PBPK}, que preservan el realismo fisiológico en los órganos clave mientras reducen la sobreparametrización y facilitan la optimización numérica.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparación estructural entre los principales paradigmas de modelado multicompartimental de absorción oral y farmacocinética \cite{Yu1996b, Yu1999CAT, Agoram2001, OrBiToPBPK}.}
+\label{tab:fundamentals_comparison}
+\begin{tabularx}{\textwidth}{@{}l X X X@{}}
+\toprule
+\textbf{Paradigma} & \textbf{Estructura GI} & \textbf{Procesos Clave} & \textbf{Disposición Sistémica} \\
+\midrule
+\textbf{CAT} & Estómago + $7$ comp.\ SI (un solo estado disuelto). & Tránsito lineal ($K_t$), absorción pasiva o saturable y degradación luminal. & PK abierto empírico (1--3 compartimentos). \\
+\textbf{ACAT / ADAM} & $9$ comp.\ GI + $9$ enterocitos; múltiples estados (sólido, disuelto, etc.). & Liberación, disolución/precipitación, pH regional, eflujo y metabolismo en pared. & PK abierto (1--3 comp.) + primer paso hepático o PBPK. \\
+\textbf{Semi-PBPK} & Bloque GI mecanístico (CAT/ACAT) acoplado a vena porta e hígado. & Extracción intestinal y hepática saturable, flujo $Q_H$, depuración renal. & Órganos clave explícitos + tejidos agrupados (central/periférico). \\
+\textbf{PBPK Completo} & Modelo GI mecanístico (ACAT/ADAM/PK-Sim) con variabilidad poblacional. & Todos los procesos pre- y post-absortivos, ontogenia enzimática e interacciones. & Todos los órganos mayores conectados por flujos sanguíneos y $K_p$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier

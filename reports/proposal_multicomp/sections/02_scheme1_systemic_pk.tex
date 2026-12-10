@@ -1,0 +1,39 @@
+\section{Esquema 1: Acoplamiento con Farmacocinética Sistémica de 1, 2 y 3 Compartimentos}
+
+\subsection{Formulación Matemática y Referencias Base}
+En la formulación clásica de Yu \textit{et al.} \cite{Yu1996a} y Yu y Amidon \cite{Yu1999CAT}, el tránsito intestinal en $N=7$ compartimentos se vincula a la circulación sistémica mediante la tasa neta de masa absorbida $\dot{M}_{\text{abs}}(t) = \frac{D}{100} K_a \sum_{n=1}^{7} Y_n(t)$, alimentando un modelo mamilar abierto de hasta tres compartimentos con eliminación desde el compartimento central (volumen $V_1$, tasa de eliminación $k_{10}$ y microconstantes de intercambio periférico $k_{12}, k_{21}, k_{13}, k_{31}$):
+\begin{align}
+\frac{dA_1}{dt} &= \dot{M}_{\text{abs}}(t) - (k_{10} + k_{12} + k_{13})A_1 + k_{21}A_2 + k_{31}A_3, \qquad C_1(t) = \frac{A_1(t)}{V_1}, \\
+\frac{dA_2}{dt} &= k_{12}A_1 - k_{21}A_2, \qquad \frac{dA_3}{dt} = k_{13}A_1 - k_{31}A_3.
+\end{align}
+Por su parte, Agoram \textit{et al.} \cite{Agoram2001} destacan que la generalización de modelos mecanísticos exige conmutar de forma flexible entre disposiciones sistémicas de 1, 2 o 3 compartimentos según las características de distribución tisular obtenidas de estudios intravenosos.
+
+\subsection{Resultados Reproducidos}
+Manteniendo invariantes la entrada intestinal CAT ($N=7$, $D_0 = 500\,\text{mg}$, $K_s = 4.0\,\text{h}^{-1}$, $K_a = 0.45\,\text{h}^{-1}$), el volumen central ($V_1 = 15.0\,\text{L}$) y la eliminación central ($k_{10} = 0.35\,\text{h}^{-1}$), la Tabla~\ref{tab:scheme1} y la Figura~\ref{fig:scheme1} reproducen el efecto esperado de incorporar uno o dos compartimentos periféricos ($k_{12}=0.80, k_{21}=0.40, k_{13}=0.25, k_{31}=0.08\,\text{h}^{-1}$):
+\begin{itemize}
+    \item \textbf{Atenuación del pico plasmático y adelanto de $T_{\max}$:} La distribución rápida hacia los tejidos periféricos reduce $C_{\max}$ de $13.10\,\text{mg/L}$ (1 compartimento) a $7.83\,\text{mg/L}$ (2 compartimentos) y $6.74\,\text{mg/L}$ (3 compartimentos), desplazando $T_{\max}$ de $2.45\,\text{h}$ a $1.93\,\text{h}$ y $1.75\,\text{h}$.
+    \item \textbf{Fase terminal bifásica/trifásica:} A partir de $t \approx 8\,\text{h}$, las curvas de 2 y 3 compartimentos sostienen concentraciones superiores al modelo monocompartimental debido al retorno lento desde los compartimentos periféricos, mientras que su $\mathrm{AUC}_{0-12\text{h}}$ central resulta menor ($68.70 \to 49.60 \to 38.98\,\text{mg}\cdot\text{h/L}$) por la fracción remanente distribuida en tejidos al cierre de la ventana de observación.
+\end{itemize}
+
+\subsection{Aportes y Mejoras Frente a la Literatura}
+Frente a las implementaciones reportadas en \cite{Yu1996a, Yu1999CAT, Agoram2001}, nuestra implementación introduce dos mejoras metodológicas clave:
+\begin{enumerate}
+    \item \textbf{Desacoplamiento modular entre el bloque GI y el orden sistémico:} Mientras los trabajos clásicos implementan subrutinas fijas en entornos propietarios (ADAPT II o GastroPlus\texttrademark{}), el módulo \texttt{pk\_systemic\_multicomp.m} encapsula dinámicamente los esquemas de 1, 2 y 3 compartimentos bajo una única interfaz de flujo másico $\dot{M}_{\text{abs}}(t)$, permitiendo reutilizar exactamente el mismo núcleo sistémico tanto con modelos CAT como con discretizaciones espaciales EDP-FVM.
+    \item \textbf{Control experimental de la varianza por distribución:} Al fijar idénticos parámetros de entrada GI y depuración central ($V_1, k_{10}$) en los tres órdenes, el experimento permite cuantificar de manera aislada el sesgo que introduce asumir un modelo monocompartimental cuando el fármaco presenta distribución periférica significativa.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Métricas farmacocinéticas en el compartimento central para el acoplamiento CAT ($N=7$) con PK sistémico de 1, 2 y 3 compartimentos ($D_0=500\,\text{mg}$, $V_1=15\,\text{L}$, $k_{10}=0.35\,\text{h}^{-1}$).}
+\label{tab:scheme1}
+\input{../../results/tables/scheme1_systemic_pk.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{scheme1_systemic_pk.pdf}
+\caption{Evolución temporal de la concentración central $C_1(t)$ acoplada a tránsito CAT ($N=7$) para modelos sistémicos de 1, 2 y 3 compartimentos.}
+\label{fig:scheme1}
+\end{figure}
+
+\FloatBarrier

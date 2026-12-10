@@ -1,0 +1,42 @@
+\section{Esquema 4: Absorción Regional Discontinua y Doble Pico}
+
+\subsection{Formulación Matemática y Referencias Base}
+En la literatura clásica de absorción oral, el modelo CAT base asume una constante de absorción homogénea $K_a$ a lo largo de los $N=7$ compartimentos del intestino delgado \cite{Yu1999CAT}. Sin embargo, la permeabilidad efectiva, el pH luminal y el área superficial varían significativamente entre duodeno, yeyuno e íleon \cite{Agoram2001, OrBiToPBPK}. En particular, Agoram \textit{et al.} \cite{Agoram2001} reseñan que los modelos de absorción discontinua ---con al menos dos sitios absorbentes separados por $N$ compartimentos no absorbentes--- explican la aparición de perfiles plasmáticos con doble pico (como en ranitidina, cimetidina o análogos de nucleósidos), mientras que Yu y Amidon \cite{Yu1999CAT} discuten las limitaciones fisiológicas de atribuir dobles picos únicamente a pausas prolongadas en el vaciado gástrico.
+
+Para formalizar esta heterogeneidad espacial, el Esquema 4 generaliza el balance de tránsito CAT sustituyendo la tasa escalar $K_a$ por un vector regional $\mathbf{K}_a = (K_{a,1}, \dots, K_{a,N})^\top$:
+\begin{align}
+\frac{dY_s}{dt} &= -K_s Y_s, \\
+\frac{dY_n}{dt} &= \text{Entrada}_n - (K_t + K_{a,n}) Y_n, \qquad n = 1, \dots, N, \\
+\frac{dA_{\text{sys}}}{dt} &= \frac{D_0}{100} \sum_{n=1}^{N} K_{a,n} Y_n - k_e A_{\text{sys}},
+\end{align}
+lo que permite activar o suprimir la absorción en tramos específicos del intestino delgado sin alterar el vaciado gástrico monoexponencial.
+
+\subsection{Resultados Reproducidos}
+Para una dosis oral de $300\,\text{mg}$ ($K_s = 6.0\,\text{h}^{-1}$, $K_t = 1.50\,\text{h}^{-1}$, $V_d = 15.0\,\text{L}$, $k_e = 1.20\,\text{h}^{-1}$), la Tabla~\ref{tab:scheme4} y la Figura~\ref{fig:scheme4} contrastan una tasa uniforme ($K_a = 0.45\,\text{h}^{-1}$) frente a un patrón discontinuo con dos sitios de absorción (segmento $1$ y segmentos $6\text{--}7$) separados por cuatro compartimentos no absorbentes ($\mathbf{K}_a = [0.70,\, 0,\, 0,\, 0,\, 0,\, 2.80,\, 2.80]^\top\,\text{h}^{-1}$):
+\begin{itemize}
+    \item \textbf{Perfil unimodal bajo absorción uniforme:} La curva de referencia presenta un único máximo local ($C_{\max,1} = 4.12\,\text{mg/L}$ a $T_{\max,1} = 1.50\,\text{h}$) con una fracción absorbida $F_a = 84.1\%$.
+    \item \textbf{Aparición geométrica de doble pico:} El esquema discontinuo eleva $F_a$ a $91.7\%$ y genera dos máximos locales claramente diferenciados ---$C_{\max,1} = 2.96\,\text{mg/L}$ en $T_{\max,1} = 0.84\,\text{h}$ y $C_{\max,2} = 2.79\,\text{mg/L}$ en $T_{\max,2} = 3.50\,\text{h}$--- separados por un valle en $t \approx 2\,\text{h}$, reproduciendo el fenómeno de doble pico sin recurrir a vaciado gástrico bifásico \cite{Agoram2001}.
+\end{itemize}
+
+\subsection{Aportes y Mejoras Frente a la Literatura}
+Frente a los esquemas rígidos de sitios discretos o vaciado bifásico reportados en \cite{Yu1999CAT, Agoram2001}, el módulo \texttt{gi\_regional\_windows.m} aporta:
+\begin{enumerate}
+    \item \textbf{Generalización vectorial directa sobre la malla CAT:} Permite evaluar cualquier perfil espacial de permeabilidad o factores de escala regionales (análogos a los ASF de ACAT \cite{Agoram2001, OrBiToPBPK}) sin alterar la estructura del integrador.
+    \item \textbf{Verificación geométrica automática de multimodalidad:} El script detecta numéricamente los cambios de signo de $dC_p/dt$ para certificar la existencia de máximos locales reales y distinguirlos de simples hombros o inflexiones en la fase descendente.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparación entre absorción uniforme y dos ventanas discontinuas en el Esquema 4 ($D_0=300\,\text{mg}$, $N=7$, $k_e=1.20\,\text{h}^{-1}$).}
+\label{tab:scheme4}
+\input{../../results/tables/scheme4_discontinuous.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{scheme4_discontinuous.pdf}
+\caption{Perfiles de concentración plasmática $C_p(t)$ comparando absorción uniforme frente a dos ventanas separadas por cuatro compartimentos no absorbentes, con marcadores en los máximos locales detectados.}
+\label{fig:scheme4}
+\end{figure}
+
+\FloatBarrier

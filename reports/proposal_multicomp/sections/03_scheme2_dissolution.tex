@@ -1,0 +1,45 @@
+\section{Esquema 2: Estados No Disuelto y Disuelto por Compartimento}
+
+\subsection{Formulación Matemática y Referencias Base}
+Mientras el modelo CAT clásico supone disolución instantánea en el tracto gastrointestinal \cite{Yu1999CAT}, la literatura de absorción oral señala que para fármacos poco solubles o formulaciones sólidas la disponibilidad en solución limita la absorción \cite{Yu1996a, Agoram2001}. En el marco de los modelos ACAT, ADAM y GI-Sim, cada compartimento gastrointestinal rastrea de forma simultánea el fármaco sólido no disuelto y el fármaco disuelto, permitiendo que la absorción ocurra únicamente desde la fracción en solución mientras el material remanente transita hacia segmentos distales y el colon \cite{Agoram2001, OrBiToPBPK}.
+
+En este esquema se desagregan el estómago y cada uno de los $N=7$ compartimentos del intestino delgado en cantidad no disuelta ($U_s, U_n$ en $\text{mg}$) y disuelta ($D_s, D_n$ en $\text{mg}$), con volúmenes $V_s, V_n$ ($\text{mL}$) y solubilidad de saturación $C_s$ ($\text{mg/mL}$). Para cada compartimento intestinal $n = 1,\dots,N$, la tasa de disolución está modulada por el gradiente de saturación y la masa sólida disponible:
+\begin{equation}
+r_{\text{dis},n} = k_{\text{dis,si}} \max\!\left(0,\, 1 - \frac{D_n / V_n}{C_{s,\text{si}}}\right) U_n,
+\end{equation}
+con balances de tránsito y absorción:
+\begin{align}
+\frac{dU_n}{dt} &= \text{Entrada}_{U,n} - K_t U_n - r_{\text{dis},n}, \\
+\frac{dD_n}{dt} &= \text{Entrada}_{D,n} - (K_t + K_a) D_n + r_{\text{dis},n},
+\end{align}
+acoplados a un compartimento sistémico con volumen $V_d$ y eliminación $k_e$.
+
+\subsection{Resultados Reproducidos}
+Para una dosis sólida de $500\,\text{mg}$ ($K_s = 4.0\,\text{h}^{-1}$, $K_t = 2.11\,\text{h}^{-1}$, $K_a = 0.50\,\text{h}^{-1}$, $V_d = 15\,\text{L}$, $k_e = 0.35\,\text{h}^{-1}$), la Tabla~\ref{tab:scheme2} y la Figura~\ref{fig:scheme2} reproducen el comportamiento característico de la absorción limitada por solubilidad \cite{Yu1996a, OrBiToPBPK}:
+\begin{itemize}
+    \item \textbf{Caída de $F_a$ y $C_{\max}$ bajo baja solubilidad:} Al reducir $C_s$ de $2.0\,\text{mg/mL}$ (alta solubilidad) a $0.08\,\text{mg/mL}$ (solubilidad limitada), la fracción absorbida cae de $69.5\%$ a $21.0\%$ y $C_{\max}$ disminuye de $12.40\,\text{mg/L}$ a $3.02\,\text{mg/L}$, con un perfil plasmático más aplanado y ligeramente desplazado en el tiempo.
+    \item \textbf{Mayor tránsito hacia el colon:} Al saturarse localmente la solución en los segmentos intestinales, una mayor proporción de la dosis alcanza el colon ($79.0\%$ frente a $30.5\%$), reflejando la pérdida de disponibilidad antes de completarse la disolución.
+\end{itemize}
+
+\subsection{Aportes y Mejoras Frente a la Literatura}
+Frente a los marcos reportados en \cite{Yu1996a, Agoram2001, OrBiToPBPK}, nuestra implementación ofrece dos ventajas prácticas:
+\begin{enumerate}
+    \item \textbf{Aislamiento mecánico del efecto de solubilidad sin cajas negras:} A diferencia de entornos comerciales que integran simultáneamente múltiples submodelos empíricos de micelas, nucleación o pH, \texttt{gi\_undissolved\_dissolved.m} aísla de forma explícita y auditable el acople entre saturación local, tránsito y absorción sistémica en GNU Octave.
+    \item \textbf{Diferenciación explícita del flujo hacia el colon:} El modelo separa los estados acumulados en el colon tanto para el sólido no disuelto como para la fracción disuelta, facilitando el diagnóstico de si la pérdida de absorción se debe a disolución incompleta o a tránsito rápido del fármaco ya disuelto.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparación entre alta solubilidad y solubilidad limitada en el Esquema 2 ($D_0=500\,\text{mg}$, $N=7$).}
+\label{tab:scheme2}
+\input{../../results/tables/scheme2_dissolution.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{scheme2_dissolution.pdf}
+\caption{Perfiles de concentración plasmática para alta solubilidad ($C_s = 2.0\,\text{mg/mL}$) frente a solubilidad limitada ($C_s = 0.08\,\text{mg/mL}$) en el Esquema 2.}
+\label{fig:scheme2}
+\end{figure}
+
+\FloatBarrier

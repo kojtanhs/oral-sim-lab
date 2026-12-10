@@ -1,0 +1,140 @@
+\begin{figure}[htbp]
+\centering
+
+% --- Estilos comunes ---
+\tikzset{
+  node_gi/.style={rectangle, rounded corners=3pt, draw=blue!70!black, fill=blue!8,
+                  minimum width=1.15cm, minimum height=0.65cm, font=\footnotesize, align=center},
+  node_solid/.style={rectangle, rounded corners=3pt, draw=gray!70!black, fill=gray!15,
+                     minimum width=1.25cm, minimum height=0.65cm, font=\footnotesize, align=center},
+  node_ent/.style={rectangle, rounded corners=3pt, draw=teal!75!black, fill=teal!10,
+                   minimum width=1.25cm, minimum height=0.65cm, font=\footnotesize, align=center},
+  node_pk/.style={rectangle, rounded corners=3pt, draw=orange!80!black, fill=orange!12,
+                  minimum width=1.55cm, minimum height=0.72cm, font=\footnotesize, align=center},
+  node_liv/.style={rectangle, rounded corners=3pt, draw=red!70!black, fill=red!10,
+                   minimum width=1.65cm, minimum height=0.75cm, font=\footnotesize, align=center},
+  sink/.style={font=\scriptsize, text=black!75, align=center},
+  flujo/.style={-{Stealth[length=2.2mm, width=1.5mm]}, thick, draw=black!85},
+  flujo_nl/.style={-{Stealth[length=2.3mm, width=1.6mm]}, line width=1.1pt,
+                   draw=red!90!black, dash pattern=on 3.5pt off 2.5pt},
+  etiqueta/.style={font=\scriptsize, midway}
+}
+
+% ==================== PANEL (a): CAT + PK ====================
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[node distance=0.85cm and 0.85cm]
+  \node[font=\small\bfseries, anchor=west] at (-0.6, 1.1) {(a) Cascada acíclica (CAT + PK abierto): matriz de Metzler};
+
+  \node[node_gi] (s)  {Estóm.\\$Y_s$};
+  \node[node_gi, right=of s]  (y1) {$Y_1$};
+  \node[node_gi, right=of y1] (y2) {$Y_2$};
+  \node[right=0.45cm of y2, font=\small] (dots) {$\cdots$};
+  \node[node_gi, right=0.45cm of dots] (yn) {$Y_N$};
+  \node[node_solid, right=of yn] (col) {Colon\\$Y_c$};
+
+  \node[node_pk, below=1.1cm of y2] (a1) {Central\\$A_1$};
+  \node[node_pk, right=1.45cm of a1] (a2) {Periférico\\$A_2$};
+  \node[sink, below=0.65cm of a1] (elim) {Eliminación};
+
+  % Flechas tránsito
+  \draw[flujo] (s) -- node[etiqueta, above] {$K_s$} (y1);
+  \draw[flujo] (y1) -- node[etiqueta, above] {$K_t$} (y2);
+  \draw[flujo] (y2) -- (dots);
+  \draw[flujo] (dots) -- (yn);
+  \draw[flujo] (yn) -- node[etiqueta, above] {$K_t$} (col);
+
+  % Flechas absorción
+  \draw[flujo] (y1.south) -- node[etiqueta, left=2pt] {$K_{a,1}$} (a1.north west);
+  \draw[flujo] (y2.south) -- node[etiqueta, right=2pt] {$K_{a,2}$} (a1.north);
+  \draw[flujo] (yn.south) -- node[etiqueta, below right=1pt] {$K_{a,N}$} (a1.north east);
+
+  % Intercambio PK y eliminación
+  \draw[flujo, transform canvas={yshift=3.5pt}] (a1) -- node[etiqueta, above] {$k_{12}$} (a2);
+  \draw[flujo, transform canvas={yshift=-3.5pt}] (a2) -- node[etiqueta, below] {$k_{21}$} (a1);
+  \draw[flujo] (a1) -- node[etiqueta, right] {$k_{10}$} (elim);
+\end{tikzpicture}%
+}
+
+\vspace{0.5cm}
+
+% ==================== PANEL (b): ACAT MULTICAPA ====================
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[node distance=1.2cm and 1.35cm]
+  \node[font=\small\bfseries, anchor=west] at (-2.1, 2.0) {(b) Grafo multicapa (ACAT): estados físicos + enterocito en el segmento $n$};
+
+  % Segmento n (columna central con más espacio vertical para lucir los trazos discontinuos)
+  \node[node_solid] (un) {Sólido\\$U_n$};
+  \node[node_gi, below=1.2cm of un] (dn) {Disuelto\\$D_n$};
+  \node[node_ent, below=1.3cm of dn] (en) {Enterocito\\$E_n$};
+
+  % Vecinos n-1 y n+1
+  \node[sink, left=1.45cm of un] (unm) {$U_{n-1}$};
+  \node[sink, right=1.45cm of un] (unp) {$U_{n+1}$};
+  \node[sink, left=1.45cm of dn] (dnm) {$D_{n-1}$};
+  \node[sink, right=1.45cm of dn] (dnp) {$D_{n+1}$};
+
+  % Salidas desde enterocito
+  \node[sink, left=1.45cm of en] (met) {Metab. gut\\(CYP3A)};
+  \node[node_liv, right=1.55cm of en] (porta) {Vena porta\\$\dot{M}_{\text{abs}}(t)$};
+
+  % Caja de fondo punteada (para no competir con las flechas discontinuas)
+  \begin{scope}[on background layer]
+    \node[draw=gray!70, dotted, thick, rounded corners=4pt, fill=gray!4,
+          fit=(un)(dn)(en), inner sep=9pt,
+          label={[font=\scriptsize\itshape, text=gray!70!black]above:Segmento $n$}] {};
+  \end{scope}
+
+  % Tránsito horizontal
+  \draw[flujo] (unm) -- node[etiqueta, above] {$K_t$} (un);
+  \draw[flujo] (un)  -- node[etiqueta, above] {$K_t$} (unp);
+  \draw[flujo] (dnm) -- node[etiqueta, above] {$K_t$} (dn);
+  \draw[flujo] (dn)  -- node[etiqueta, above] {$K_t$} (dnp);
+
+  % Disolución (no lineal por Cs -> roja discontinua)
+  \draw[flujo_nl] (un) -- node[etiqueta, right=3pt, text=red!80!black] {$r_{\text{dis},n}(C_s)$} (dn);
+
+  % Captación (lineal) y eflujo saturable (rojo discontinuo)
+  \draw[flujo, transform canvas={xshift=-7pt}] (dn) -- node[etiqueta, left=3pt] {$k_{\text{abs}}$} (en);
+  \draw[flujo_nl, transform canvas={xshift=7pt}] (en) -- node[etiqueta, right=3pt, text=red!80!black] {$k_{\text{eff}}(C_{e,n})$} (dn);
+
+  % Metabolismo y basolateral
+  \draw[flujo] (en) -- node[etiqueta, above] {$k_{\text{met}}$} (met);
+  \draw[flujo] (en) -- node[etiqueta, above] {$k_{\text{bas}}$} (porta);
+\end{tikzpicture}%
+}
+
+\vspace{0.5cm}
+
+% ==================== PANEL (c): SEMI-PBPK CERRADO ====================
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[node distance=0.85cm and 1.3cm]
+  \node[font=\small\bfseries, anchor=west] at (-1.5, 1.15) {(c) Red circulatoria con ciclos (Semi-PBPK entero-hepático)};
+
+  \node[sink] (gut) {Tracto GI\\$\dot{M}_{\text{abs}}(t)$};
+  \node[node_liv, right=1.1cm of gut] (liv) {Hígado\\$C_{\text{liv}}, V_{\text{liv}}$};
+  \node[node_pk, right=3.0cm of liv] (cent) {Central / Plasma\\$A_{\text{cent}}, V_{\text{cent}}$};
+  \node[node_pk, right=1.5cm of cent] (per) {Tejidos Perif.\\$A_{\text{per}}$};
+
+  \node[sink, below=0.95cm of liv] (meth) {Metab. hepático\\$R_{\text{met,H}}$ (MM)};
+  \node[sink, below=0.95cm of cent] (ren) {Depuración renal\\$CL_R C_p$};
+
+  % Entrada portal
+  \draw[flujo] (gut) -- (liv);
+
+  % Ciclo cerrado hígado <-> central (flujo sanguíneo QH)
+  \draw[flujo, transform canvas={yshift=4.5pt}] (liv) -- node[etiqueta, above=2pt] {$Q_H C_{\text{liv}}$ (venoso)} (cent);
+  \draw[flujo, transform canvas={yshift=-4.5pt}] (cent) -- node[etiqueta, below=2pt] {$Q_H C_p$ (arterial)} (liv);
+
+  % Intercambio periférico
+  \draw[flujo, transform canvas={yshift=3.5pt}] (cent) -- node[etiqueta, above] {$k_{12}$} (per);
+  \draw[flujo, transform canvas={yshift=-3.5pt}] (per) -- node[etiqueta, below] {$k_{21}$} (cent);
+
+  % Sumideros
+  \draw[flujo_nl] (liv) -- (meth);
+  \draw[flujo] (cent) -- (ren);
+\end{tikzpicture}%
+}
+
+\caption{Representación como grafos dirigidos $G=(\mathcal{V},\mathcal{E})$ de las arquitecturas multicompartimentales implementadas en \texttt{oral-sim-lab}. Las flechas continuas negras indican flujos lineales de transferencia y las flechas discontinuas rojas denotan flujos no lineales o saturables (disolución acotada por $C_s$, eflujo P-gp y metabolismo hepático de Michaelis--Menten).}
+\label{fig:directed_graphs_taxonomy}
+\end{figure}

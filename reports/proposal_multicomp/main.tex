@@ -1,0 +1,46 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage[margin=1.5cm]{geometry}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, backgrounds, babel}
+
+\graphicspath{{../../results/figures/}}
+
+\title{\textbf{Propuesta Extendida de Modelado Multicompartimental de Absorción Oral y Farmacocinética Sistémica en GNU Octave}\\[0.4em]
+\large \texttt{oral-sim-lab}: Contraste Crítico con la Literatura y Extensiones Arquitectónicas}
+\author{Juanjo (\texttt{kojtanhs}) --- Laboratorio de Simulación Oral en Linux / GNU Octave}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Esta propuesta desarrolla y valida en GNU Octave (sobre Debian 13) cinco arquitecturas multicompartimentales para el modelado mecanístico de absorción oral y disposición sistémica: (1) farmacocinética abierta de 1, 2 y 3 compartimentos, (2) tránsito gastrointestinal con estados físicos no disuelto y disuelto bajo limitación de solubilidad, (3) compartimentos de enterocitos con metabolismo de primer paso y eflujo saturable, (4) absorción regional discontinua o ventanas múltiples, y (5) acoplamiento semi-PBPK entero-hepático con extracción saturable. En cada sección se contrasta explícitamente lo reportado por los autores de referencia, los fenómenos reproducidos y las mejoras arquitectónicas y numéricas incorporadas.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\input{sections/01_intro_scope}
+\input{sections/01b_math_foundations}
+\input{sections/01b_fundamentals}
+\input{sections/02_scheme1_systemic_pk}
+\input{sections/03_scheme2_dissolution}
+\input{sections/04_scheme3_enterocyte}
+\input{sections/05_scheme4_windows}
+\input{sections/06_scheme5_semi_pbpk}
+\input{sections/07_synthesis}
+
+\input{../bibliography/refs}
+
+\end{document}

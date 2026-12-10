@@ -1,0 +1,41 @@
+\section{Esquema 5: Acoplamiento Semi-PBPK Entero-Hepático}
+
+\subsection{Formulación Matemática y Referencias Base}
+Los modelos compartimentales clásicos sin extracción presistémica sobrestiman las concentraciones plasmáticas de fármacos con alto metabolismo de primer paso (como propranolol) \cite{Agoram2001}. Para resolverlo, Agoram \textit{et al.} \cite{Agoram2001} acoplan el tránsito intestinal a un compartimento hepático bien mezclado alimentado por la vena porta y la arteria hepática con flujo sanguíneo $Q_H$ ($90\,\text{L/h}$ en ayunas y $+33\%$, i.e.\ $120\,\text{L/h}$, en estado posprandial) y cinética enzimática saturable de Michaelis--Menten. Asimismo, la revisión del consorcio OrBiTo \cite{OrBiToPBPK} destaca que los modelos \textit{semi-PBPK} o reducidos ---que conservan la descripción mecanística de intestino e hígado mientras agrupan el resto de tejidos en compartimentos central y periférico--- ofrecen un equilibrio óptimo entre fidelidad fisiológica y capacidad de optimización paramétrica.
+
+En nuestro esquema, la tasa de absorción neta intestinal $\dot{M}_{\text{abs}}(t)$ ingresa al hígado (volumen $V_{\text{liv}}$, concentración $C_{\text{liv}}$ y fracción libre $f_u$), acoplado al compartimento central ($A_{\text{cent}}$, volumen $V_{\text{cent}}$, depuración renal $CL_R$) y a un compartimento tisular periférico ($A_{\text{per}}$):
+\begin{align}
+\frac{dC_{\text{liv}}}{dt} &= \frac{1}{V_{\text{liv}}} \left( \dot{M}_{\text{abs}}(t) + Q_H C_p - Q_H C_{\text{liv}} - \frac{V_{\max,H} f_u C_{\text{liv}}}{K_{m,H} + f_u C_{\text{liv}}} \right), \\
+\frac{dA_{\text{cent}}}{dt} &= Q_H C_{\text{liv}} - Q_H C_p - CL_R C_p - k_{12} A_{\text{cent}} + k_{21} A_{\text{per}}, \\
+\frac{dA_{\text{per}}}{dt} &= k_{12} A_{\text{cent}} - k_{21} A_{\text{per}}, \qquad C_p = \frac{A_{\text{cent}}}{V_{\text{cent}}}.
+\end{align}
+
+\subsection{Resultados Reproducidos}
+La Tabla~\ref{tab:scheme5} y la Figura~\ref{fig:scheme5} comparan tres escenarios ($V_{\text{liv}}=1.8\,\text{L}$, $V_{\text{cent}}=12.0\,\text{L}$, $f_u=0.15$, $V_{\max,H}=180\,\text{mg/h}$, $K_{m,H}=0.25\,\text{mg/L}$, $CL_R=2.5\,\text{L/h}$):
+\begin{itemize}
+    \item \textbf{Saturación del primer paso hepático con la dosis:} Al cuadruplicar la dosis en ayunas ($50 \to 200\,\text{mg}$, $Q_H = 90\,\text{L/h}$), la fracción que alcanza circulación sistémica ($F_{\text{sist}}$) aumenta de $2.6\%$ a $3.6\%$, elevando $C_{\max}$ de $0.234$ a $1.387\,\text{mg/L}$ ($5.9\times$) y el $\mathrm{AUC}_{0-12\text{h}}$ de $0.44$ a $2.46\,\text{mg}\cdot\text{h/L}$ ($5.6\times$), reproduciendo la no linealidad desproporcionada típica de fármacos con alta extracción hepática saturable \cite{Agoram2001}.
+    \item \textbf{Efecto del flujo sanguíneo hepático ($Q_H$):} Al elevar $Q_H$ de $90$ a $120\,\text{L/h}$ a dosis de $50\,\text{mg}$ (escenario posprandial), $C_{\max}$ registra un ligero incremento ($0.234 \to 0.243\,\text{mg/L}$), separando de forma controlada el impacto hemodinámico del efecto de saturación por dosis.
+\end{itemize}
+
+\subsection{Aportes y Mejoras Frente a la Literatura}
+Frente a la formulación hepática descrita en \cite{Agoram2001} y las plataformas cerradas reseñadas en \cite{OrBiToPBPK}, el módulo \texttt{pbpk\_gut\_liver\_systemic.m} aporta:
+\begin{enumerate}
+    \item \textbf{Dinámica hepática diferencial explícita:} En lugar de aproximar la concentración hepática mediante una relación algebraica instantánea ($C_{\text{liv}} = \dot{M}_{\text{abs}}/Q_H + C_p$ \cite{Agoram2001}), se integra explícitamente el balance transitorio en el volumen hepático $V_{\text{liv}}$, preservando la conservación exacta de masa en todo instante.
+    \item \textbf{Contabilidad desagregada de eliminación:} El módulo registra por separado la masa acumulada metabolizada en hígado y la excretada por vía renal, permitiendo auditar balances globales de masa y acoplar el bloque semi-PBPK directamente con el integrador conservativo \texttt{MPRK22}.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Resultados del modelo semi-PBPK entero-hepático bajo distintos escenarios de dosis y flujo sanguíneo hepático $Q_H$.}
+\label{tab:scheme5}
+\input{../../results/tables/scheme5_semi_pbpk.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{scheme5_semi_pbpk.pdf}
+\caption{Perfiles de concentración plasmática $C_p(t)$ en el Esquema 5 mostrando la saturación hepática por dosis y el efecto del flujo $Q_H$.}
+\label{fig:scheme5}
+\end{figure}
+
+\FloatBarrier

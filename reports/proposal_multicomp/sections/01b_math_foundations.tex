@@ -1,0 +1,61 @@
+\section{Fundamentos Matemáticos y Computacionales de los Modelos Multicompartimentales}
+
+Desde la perspectiva de las matemáticas aplicadas y la computación científica, las arquitecturas CAT, ACAT y PBPK no constituyen formalismos aislados, sino casos particulares de \textbf{sistemas dinámicos compartimentales} gobernados por leyes de conservación de masa y restricciones de positividad. Esta sección establece su definición formal, su jerarquía estructural y las implicaciones numéricas de su integración.
+
+\subsection{Formulación General de un Sistema Multicompartimental}
+
+Un modelo multicompartimental se define como un sistema de ecuaciones diferenciales ordinarias (EDO) acopladas sobre un grafo dirigido $G = (\mathcal{V}, \mathcal{E})$, donde cada nodo $i \in \{1, \dots, d\}$ representa un reservorio físicamente o bioquímicamente homogéneo (bien mezclado) con masa de fármaco $y_i(t) \ge 0$, y cada arista $(j \to i) \in \mathcal{E}$ representa un flujo de transferencia o transformación $F_{ij}(\mathbf{y}, t) \ge 0$. El balance de masa local adopta la forma general de \textbf{Producción--Destrucción}:
+\begin{equation}
+\frac{dy_i}{dt} = P_i(\mathbf{y}, t) - D_i(\mathbf{y}, t) = \sum_{\substack{j=1 \\ j \neq i}}^{d} F_{ij}(\mathbf{y}, t) + u_i(t) - \sum_{\substack{j=1 \\ j \neq i}}^{d} F_{ji}(\mathbf{y}, t) - F_{0i}(\mathbf{y}, t),
+\label{eq:pds_general}
+\end{equation}
+donde $u_i(t) \ge 0$ es una entrada externa (p.\,ej., administración oral o vaciado) y $F_{0i}(\mathbf{y}, t) \ge 0$ denota pérdidas irreversibles hacia el entorno (excreción fecal, depuración renal o degradación/metabolismo).
+
+En el régimen lineal, el sistema \eqref{eq:pds_general} se escribe como $\dot{\mathbf{y}} = \mathbf{A}\mathbf{y} + \mathbf{u}(t)$, donde $\mathbf{A} \in \mathbb{R}^{d \times d}$ es una \textbf{matriz de Metzler} (elementos fuera de la diagonal no negativos, $a_{ij} \ge 0$ para $i \neq j$) con dominancia diagonal por columnas ($\sum_{i=1}^{d} a_{ij} \le 0$). Esta estructura algebraica garantiza dos invariantes físicos fundamentales:
+\begin{enumerate}
+    \item \textbf{Invariancia del ortante no negativo (positividad):} si $\mathbf{y}(0) \in \mathbb{R}_{\ge 0}^{d}$ y $\mathbf{u}(t) \ge \mathbf{0}$, entonces $\mathbf{y}(t) \in \mathbb{R}_{\ge 0}^{d}$ para todo $t \ge 0$.
+    \item \textbf{Conservación de masa:} al incluir explícitamente los sumideros acumulados (eliminación, metabolismo y colon) como estados del vector ampliado $\tilde{\mathbf{y}}$, se cumple $\mathbf{1}^\top \dot{\tilde{\mathbf{y}}} = 0$, es decir, $\sum_k \tilde{y}_k(t) = D_0$ para todo $t \ge 0$.
+\end{enumerate}
+
+Asimismo, cuando el tránsito intestinal se modela como una cascada lineal de $N$ compartimentos en serie con tasa $K_t = N / \langle T_{\text{si}} \rangle$, la distribución de tiempos de residencia sigue una densidad de Erlang-$N$ \cite{Yu1996b}. Desde el análisis numérico, esta cascada equivale exactamente a una discretización espacial \textit{upwind} de primer orden (Método de las Líneas) de la ecuación en derivadas parciales (EDP) de advección--dispersión $\partial_t C + v\,\partial_z C = \alpha\,\partial_{zz} C$ \cite{Yu1996a, Yu1996b}, donde la difusión numérica del esquema \textit{upwind} reproduce de forma implícita la dispersión axial fisiológica.
+
+\subsection{Taxonomía Matemática: CAT, ACAT y PBPK}
+
+La transición entre los paradigmas clásicos y contemporáneos de modelado oral se caracteriza por el grado de desagregación del espacio de estados, el tipo de no linealidad y la topología del grafo de flujos \cite{Yu1999CAT, Agoram2001, OrBiToPBPK}:
+
+\begin{itemize}
+    \item \textbf{CAT (\textit{Compartmental Absorption and Transit}):} Es una red acíclica en cascada de $N=7$ nodos luminales en serie (más estómago y colon) acoplada de forma unidireccional a un sistema mamilar sistémico abierto de 1 a 3 compartimentos \cite{Yu1996a, Yu1999CAT}. Su dimensión típica es reducida ($d \approx 10\text{--}15$). Las extensiones no lineales introducen términos racionales de Michaelis--Menten en la tasa de absorción $K_{a,n}(C_n)$ y degradación luminal \cite{YuCATSaturable}, manteniendo el supuesto de disolución instantánea.
+    \item \textbf{ACAT / ADAM (\textit{Advanced CAT / Advanced Dissolution, Absorption and Metabolism}):} Extiende el grafo lineal a una arquitectura multicapa (producto tensorial entre segmentos anatómicos y estados físico-químicos). Cada uno de los 9 segmentos gastrointestinales se estratifica en estados simultáneos (no liberado, sólido no disuelto, disuelto, degradado) acoplados bidireccionalmente con una capa paralela de enterocitos con metabolismo enzimático y transporte de influjo/eflujo saturable \cite{Agoram2001, OrBiToPBPK}. Computacionalmente conforma un sistema no lineal de dimensión intermedia ($d \approx 80$ EDO acopladas en \cite{Agoram2001}), con funciones no suaves (cotas de solubilidad $C_s$ y precipitación).
+    \item \textbf{PBPK y Semi-PBPK (\textit{Physiologically Based Pharmacokinetic}):} Sustituye los compartimentos sistémicos empíricos por una red circulatoria cerrada de órganos parametrizada mediante flujos sanguíneos fisiológicos $Q_i$, volúmenes anatómicos $V_i$ y coeficientes de partición tejido--plasma $K_{p,i}$, pudiendo subdividir cada órgano en subespacios vascular (plasma y eritrocitos) y extravascular (intersticial y celular) \cite{OrBiToPBPK}. Los modelos \textbf{semi-PBPK} aplican reducción de orden (\textit{lumping}): conservan la resolución mecanística de los órganos críticos (pared intestinal e hígado) y agrupan los tejidos periféricos con dinámicas de perfusión similares en compartimentos efectivos, mejorando la identificabilidad paramétrica sin sacrificar rigor fisiológico \cite{OrBiToPBPK}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Caracterización matemática y computacional de las principales familias de modelos multicompartimentales de absorción oral.}
+\label{tab:math_taxonomy}
+\begin{tabularx}{\textwidth}{@{}l c X X@{}}
+\toprule
+\textbf{Familia} & \textbf{Dimensión ($d$)} & \textbf{Estructura Matemática} & \textbf{Rasgo Computacional Crítico} \\
+\midrule
+CAT clásico \cite{Yu1999CAT} & $10\text{--}15$ & Cascada lineal (Metzler) + PK mamilar abierto. & Solución analítica parcial; baja rigidez. \\
+CAT no lineal \cite{YuCATSaturable} & $10\text{--}15$ & Cascada con sumideros racionales (Michaelis--Menten). & Pérdida de positividad en pasos gruesos con RK explícito. \\
+ACAT / ADAM \cite{Agoram2001, OrBiToPBPK} & $60\text{--}100+$ & Grafo multicapa (estados físicos + enterocito), flujos bidireccionales y cotas $\max(0,\cdot)$. & Rigidez moderada-alta por escalas acopladas (disolución/eflujo/metabolismo). \\
+Semi-PBPK / PBPK \cite{OrBiToPBPK} & $15\text{--}150+$ & Red circulatoria cerrada con parámetros fisiológicos $(Q_i, V_i, K_{p,i})$ y reducción de orden. & Escalas rápidas en órganos perfundidos ($Q_H/V_{\text{liv}}$); exige conservación exacta. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\input{sections/fig_graphs_tikz}
+
+
+\subsection{Enfoque Computacional: Integración, Rigidez y Transparencia}
+
+Resolver el problema de valor inicial $\dot{\mathbf{y}} = \mathbf{f}(t, \mathbf{y})$, $\mathbf{y}(0) = \mathbf{y}_0$ en biofarmacia cuantitativa exige atender tres propiedades numéricas que con frecuencia quedan ocultas tras las interfaces gráficas de las plataformas comerciales:
+
+\begin{enumerate}
+    \item \textbf{Rigidez multiescala (\textit{stiffness}):} La coexistencia de constantes rápidas (p.\,ej., recambio sanguíneo hepático $Q_H/V_{\text{liv}} \approx 50\,\text{h}^{-1}$, disolución rápida o difusión espacial $\mathcal{O}(M^2)$ en FVM) con escalas lentas de tránsito y eliminación ($\sim 0.1\text{--}2\,\text{h}^{-1}$) genera un espectro de valores propios del Jacobiano $\mathbf{J} = \partial \mathbf{f}/\partial \mathbf{y}$ separado por varios órdenes de magnitud. Mientras plataformas históricas emplean esquemas explícitos adaptativos tipo Runge--Kutta de 4.\textsuperscript{o}/5.\textsuperscript{o} orden \cite{Agoram2001}, la presencia de rigidez impone restricciones severas de paso que se resuelven de forma eficiente mediante métodos implícitos BDF (como \texttt{lsode} en GNU Octave).
+    \item \textbf{Positividad y conservación numérica:} Los integradores explícitos clásicos pueden generar concentraciones negativas espurias cerca de $y_i \to 0$ cuando los términos destructivos no lineales son intensos. Expresar el modelo en la forma Producción--Destrucción \eqref{eq:pds_general} permite emplear integradores conservativos e incondicionalmente positivos como \texttt{MPRK22}, garantizando $\mathbf{y}^{k+1} \ge \mathbf{0}$ y balance de masa a precisión de máquina independientemente del tamaño de paso.
+    \item \textbf{Computación científica transparente y de bajo costo:} Implementar el operador diferencial $\mathbf{f}(t,\mathbf{y})$ directamente como funciones vectoriales modulares en GNU Octave sobre Linux permite inspeccionar analíticamente las ecuaciones, auditar balances globales de masa, automatizar calibraciones inversas (\textit{middle-out}) y ejecutar barridos de Monte Carlo o sensibilidad global de Sobol en hardware modesto sin sobrecarga de licencia ni cajas negras.
+\end{enumerate}
+
+\FloatBarrier
